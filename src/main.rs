@@ -85,6 +85,7 @@ impl Ball {
 
         if ball_rect.overlaps(&paddle_rect){
             self.vy= -self.vy; //跳ね返す
+            self.vx += paddlebar.move_x * 0.5;
         }
     }
     fn check_hit_wall(&mut self,gamearea:&GameArea){
@@ -112,17 +113,20 @@ struct PaddleBar {
     y: f32,
     width: f32,
     height: f32,
+    move_x: f32
 }
 impl PaddleBar {
     fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
-        Self { x, y, width, height, }
+        let move_x=0.0;
+        Self { x, y, width, height, move_x}
     }
     fn collider(&self) ->Rect{
         Rect::new(self.x, self.y, self.width, self.height)
     }
-    fn update(&mut self, gamearea:&GameArea,push_key_x:f32) {
+    fn update(&mut self, gamearea:&GameArea,push_key:f32) {
         if gamearea.rect.left()<=self.x && gamearea.rect.right()>=self.collider().right(){
-            self.x += push_key_x ;
+            self.x += push_key ;
+            self.move_x = push_key.abs();
         }else if gamearea.rect.left() >= self.x {
             self.x += 1.0
         }else if gamearea.rect.right() <= self.collider().right(){
@@ -151,22 +155,16 @@ async fn main() {
 
     loop {
         clear_background(LIGHTGRAY);
-
-        // ball.update();
-        // ball.draw();
-
         let mut push_key: f32 = 0.0;
+
         if is_key_down(KeyCode::Left) {
             push_key = -3.0;
         } else if is_key_down(KeyCode::Right) {
             push_key = 3.0;
         }
+
         game.update(push_key);
         game.draw();
-        // paddle_bar.update(push_key_x);
-        // paddle_bar.draw();
-        // let pb =&paddle_bar;
-        // ball.check_hit(pb);
         next_frame().await;
     }
 }
