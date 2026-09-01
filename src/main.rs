@@ -1,4 +1,14 @@
 use macroquad::prelude::*;
+
+mod game;
+use game::Game;
+mod game_area;
+use game_area::GameArea;
+mod paddle_bar;
+use paddle_bar::PaddleBar;
+mod ball;
+use ball::Ball;
+mod collider;
 struct Screen {
     width: f32,
     height: f32,
@@ -11,132 +21,7 @@ impl Screen {
         }
     }
 }
-struct Game{
-    gamearea:GameArea,
-    ball:Ball,
-    paddlebar:PaddleBar
-}
-impl Game {
-    fn new(gamearea:GameArea,ball:Ball,paddlebar:PaddleBar) -> Self{
-        Self { gamearea, ball:ball, paddlebar:paddlebar }        
-    }
-    fn update(&mut self,push_key:f32){
-        self.ball.update();
 
-        self.ball.check_hit_wall(&self.gamearea);
-        self.ball.check_hit(&self.paddlebar,&self.gamearea);
-
-        self.paddlebar.update(&self.gamearea,push_key);
-        
-    }
-    fn draw(&self){
-        self.gamearea.draw();
-        self.ball.draw();
-        self.paddlebar.draw();
-    }
-}
-struct GameArea{
-    rect:Rect,
-    color: Color,
-}
-impl GameArea  {
-    fn new(x:f32, y:f32, w:f32, h:f32)->Self{
-        Self{
-            rect:Rect::new(x, y, w, h),
-            color: DARKGRAY,
-        }
-    }
-    fn draw(&self) {
-        draw_rectangle( self.rect.x, self.rect.y, self.rect.w, self.rect.h, self.color,);
-    }
-}
-struct Ball {
-    x: f32,
-    y: f32,
-    radius:f32,
-    vx: f32,
-    vy: f32,
-}
-impl Ball {
-    fn new(x: f32, y: f32) -> Self {
-        Self {
-            x: x,
-            y: y,
-            radius:30.0,
-            vx: 0.3,
-            vy: 3.0,
-        }
-    }
-    fn collider(&self) -> Rect{
-        Rect::new(self.x - self.radius , self.y - self.radius , self.radius * 2.0 , self.radius * 2.0)
-    }
-    fn update(&mut self) {
-        self.x += self.vx;
-        self.y += self.vy;
-    }
-    fn draw(&self) {
-        // println!("x={} y={}",self.x,self.y);
-        draw_circle(self.x, self.y, self.radius, RED);
-    }
-    fn check_hit(&mut self,paddlebar:&PaddleBar,gamearea:&GameArea){
-        self.check_hit_wall(gamearea);
-        let ball_rect = self.collider();
-        let paddle_rect = paddlebar.collider();
-
-        if ball_rect.overlaps(&paddle_rect){
-            self.vy= -self.vy; //跳ね返す
-            self.vx += paddlebar.move_x * 0.5;
-        }
-    }
-    fn check_hit_wall(&mut self,gamearea:&GameArea){
-        let ball = self.collider();
-
-        if ball.left() <=gamearea.rect.left(){
-            self.x = gamearea.rect.left() + self.radius;
-            self.vx = self.vx.abs();
-        }
-        if ball.right() >=gamearea.rect.right(){
-            self.x = gamearea.rect.right() - self.radius;
-            self.vx = -self.vx.abs();
-        }
-        if ball.top() <=gamearea.rect.top(){
-            self.y = gamearea.rect.top() + self.radius;
-            self.vy = self.vy.abs();
-        }
-        if ball.bottom() >=gamearea.rect.bottom(){
-            //GameOver処理へ
-        }
-    }
-}
-struct PaddleBar {
-    x: f32,
-    y: f32,
-    width: f32,
-    height: f32,
-    move_x: f32
-}
-impl PaddleBar {
-    fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
-        let move_x=0.0;
-        Self { x, y, width, height, move_x}
-    }
-    fn collider(&self) ->Rect{
-        Rect::new(self.x, self.y, self.width, self.height)
-    }
-    fn update(&mut self, gamearea:&GameArea,push_key:f32) {
-        if gamearea.rect.left()<=self.x && gamearea.rect.right()>=self.collider().right(){
-            self.x += push_key ;
-            self.move_x = push_key.abs();
-        }else if gamearea.rect.left() >= self.x {
-            self.x += 1.0
-        }else if gamearea.rect.right() <= self.collider().right(){
-            self.x -= 1.0
-        }
-    }
-    fn draw(&self) {
-        draw_rectangle(self.x, self.y, self.width, self.height, BLUE);
-    }
-}
 #[macroquad::main("Block Breaker")]
 async fn main() {
     //初期値

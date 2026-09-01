@@ -1,0 +1,8 @@
+use macroquad::prelude::*;
+#[warn(non_camel_case_types)]
+pub trait HasCollider {
+    fn collider(&self)->Rect;
+}
+pub trait HasVelocity {
+    fn velocity(&self) ->f32;
+}

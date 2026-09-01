@@ -1,0 +1,28 @@
+use macroquad::prelude::*;
+use crate::game_area::GameArea;
+use crate::paddle_bar::PaddleBar;
+use crate::ball::Ball;
+
+pub struct Game{
+    gamearea:GameArea,
+    ball:Ball,
+    paddlebar:PaddleBar
+}
+impl Game {
+    pub fn new(gamearea:GameArea,ball:Ball,paddlebar:PaddleBar) -> Self{
+        Self { gamearea, ball:ball, paddlebar:paddlebar }        
+    }
+    pub fn update(&mut self,push_key:f32){
+        self.ball.update();
+
+        self.ball.check_hit_wall(&self.gamearea);
+        self.ball.check_hit(&self.paddlebar);
+
+        self.paddlebar.update(&self.gamearea,push_key);
+    }
+    pub fn draw(&self){
+        self.gamearea.draw();
+        self.ball.draw();
+        self.paddlebar.draw();
+    }
+}
