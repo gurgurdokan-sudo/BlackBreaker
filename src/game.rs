@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::block::{Block};
 use crate::game_area::GameArea;
 use crate::paddle_bar::PaddleBar;
 use crate::ball::Ball;
@@ -6,17 +7,21 @@ use crate::ball::Ball;
 pub struct Game{
     gamearea:GameArea,
     ball:Ball,
-    paddlebar:PaddleBar
+    paddlebar:PaddleBar,
+    blocks:Vec<Block>
 }
 impl Game {
     pub fn new(gamearea:GameArea,ball:Ball,paddlebar:PaddleBar) -> Self{
-        Self { gamearea, ball:ball, paddlebar:paddlebar }        
+        Self { gamearea, ball:ball, paddlebar:paddlebar,blocks: Block::from_stage1() }        
     }
     pub fn update(&mut self,push_key:f32){
         self.ball.update();
 
         self.ball.check_hit_wall(&self.gamearea);
-        self.ball.check_hit(&self.paddlebar);
+        self.ball.check_hit(&mut self.paddlebar);
+        for block in &mut self.blocks{
+            self.ball.check_hit(&mut *block);
+        }
 
         self.paddlebar.update(&self.gamearea,push_key);
     }
@@ -24,5 +29,8 @@ impl Game {
         self.gamearea.draw();
         self.ball.draw();
         self.paddlebar.draw();
+        for block in self.blocks.iter(){
+            block.draw();
+        }
     }
 }

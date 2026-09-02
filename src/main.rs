@@ -8,7 +8,11 @@ mod paddle_bar;
 use paddle_bar::PaddleBar;
 mod ball;
 use ball::Ball;
+mod block;
+
+
 mod collider;
+
 struct Screen {
     width: f32,
     height: f32,
