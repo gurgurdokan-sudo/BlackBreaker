@@ -9,7 +9,6 @@ pub trait HasVelocity {
     fn velocity(&self) ->f32 {
         0.0 //デフォルトの挙動
     }
-    fn velocity_reflection(&self) -> Vec2;
 }
 
 pub trait Hit {

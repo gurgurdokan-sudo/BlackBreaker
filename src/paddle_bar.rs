@@ -22,7 +22,7 @@ impl PaddleBar {
     pub fn update(&mut self, gamearea: &GameArea, push_key: f32) {
         if gamearea.rect.left() <= self.x && gamearea.rect.right() >= self.collider().right() {
             self.x += push_key;
-            self.paddle_speed_x = push_key.abs();
+            self.paddle_speed_x = push_key;
         } else if gamearea.rect.left() >= self.x {
             self.x += 1.0
         } else if gamearea.rect.right() <= self.collider().right() {
@@ -41,10 +41,6 @@ impl HasCollider for PaddleBar {
 impl HasVelocity for PaddleBar {
     fn velocity(&self) -> f32 {
         self.paddle_speed_x
-    }
-    fn velocity_reflection(&self) -> Vec2 {
-        let x =  self.velocity()*0.5;
-        vec2( x, -3.0)
     }
 }
 impl Hit for PaddleBar {}

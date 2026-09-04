@@ -27,8 +27,11 @@ impl Ball {
         let other_rect = other.collider();
 
         if ball_rect.overlaps(&other_rect){
-            self.velocity = other.velocity_reflection();
             other.hit();
+            let next_other_rect = other.collider();
+            if !ball_rect.overlaps(&next_other_rect){return;} //次のフレームも当たり判定があるなら
+            self.velocity.y = -self.velocity.y;
+            self.velocity.x = other.velocity()*0.5;
         }
     }
     pub fn check_hit_wall(&mut self,gamearea:&GameArea){
@@ -54,5 +57,10 @@ impl Ball {
 impl HasCollider for Ball {
     fn collider(&self)->Rect {
         Rect::new(self.pos.x - self.radius , self.pos.y - self.radius , self.radius * 2.0 , self.radius * 2.0)
+    }
+}
+impl HasVelocity for Ball {
+    fn velocity(&self) ->f32 {
+        self.velocity.x
     }
 }

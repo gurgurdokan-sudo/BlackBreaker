@@ -12,7 +12,8 @@ pub struct Game{
 }
 impl Game {
     pub fn new(gamearea:GameArea,ball:Ball,paddlebar:PaddleBar) -> Self{
-        Self { gamearea, ball:ball, paddlebar:paddlebar,blocks: Block::from_stage1() }        
+        let game_width = gamearea.rect.w;
+        Self { gamearea:gamearea, ball:ball, paddlebar:paddlebar,blocks: Block::from_stage1(game_width) }
     }
     pub fn update(&mut self,push_key:f32){
         self.ball.update();

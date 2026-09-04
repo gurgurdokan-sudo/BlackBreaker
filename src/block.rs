@@ -11,26 +11,42 @@ impl Block {
     fn new(x:f32,y:f32,w:f32,h:f32) ->Self{
         Self{
             posion:Rect::new(x, y, w, h ),
-            hp : 1 ,
+            hp : 3 ,
        }
     }
-    pub fn from_stage1() -> Vec<Self>{
-        //まとめてnew
-        let mut blocks = Vec::new();
+pub fn from_stage1(game_width: f32) -> Vec<Self> {
+    let mut blocks = Vec::new();
 
-        for i in 0..30 {
-            let x = 50.0 + i as f32 * 30.0;
-            let y = 100.0;
+    let block_count = 20;
+    let margin = 10.0;
+    let gap = 5.0;
 
-            blocks.push(Self::new(x, y, 25.0, 20.0));
-        }
+    let block_width =
+        (game_width - margin * 2.0 - gap * (block_count - 1) as f32) / block_count as f32;
 
-        blocks
+    for i in 0..block_count {
+        if i== 0 {continue;}
+        let x = margin + i as f32 * (block_width + gap);
+        let y = 100.0;
+
+        blocks.push(Self::new(
+            x,
+            y,
+            block_width,
+            20.0,
+        ));
     }
+    blocks
+}
     pub fn draw(&self){
-        if self.hp != 0{
-            draw_rectangle(self.posion.x, self.posion.y, self.posion.w, self.posion.h, YELLOW);
+        let mut color = YELLOW;
+        if self.hp == 0{return;
+        }else if self.hp == 2{
+            color = ORANGE;
+        }else if self.hp == 1{
+            color = RED;
         }
+        draw_rectangle(self.posion.x, self.posion.y, self.posion.w, self.posion.h, color);
     }
 }
 
@@ -43,11 +59,7 @@ impl HasCollider for Block {
         }
     }
 }
-impl HasVelocity for Block {
-    fn velocity_reflection(&self) -> Vec2 {
-        vec2(0.0, 3.0)
-    }
-}
+impl HasVelocity for Block {}
 impl Hit for Block {
     fn hit(&mut self) {
         self.hp = self.hp.saturating_sub(1);
