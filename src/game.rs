@@ -19,9 +19,9 @@ impl Game {
         self.ball.update();
 
         self.ball.check_hit_wall(&self.gamearea);
-        self.ball.check_hit(&mut self.paddlebar);
+        self.ball.check_hit_paddle(&self.paddlebar);
         for block in &mut self.blocks{
-            self.ball.check_hit(&mut *block);
+            self.ball.check_hit_block(&mut *block);
         }
 
         self.paddlebar.update(&self.gamearea,push_key);
