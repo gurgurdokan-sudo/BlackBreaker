@@ -19,6 +19,12 @@ impl PaddleBar {
             paddle_speed_x: paddle_speed_x,
         }
     }
+    pub fn set_center_x(&mut self, gamearea: &GameArea, target_x: f32) {
+        let min_x = gamearea.rect.x;
+        let max_x = gamearea.rect.x + gamearea.rect.w - self.width;
+        self.x = (target_x - self.width * 0.5).clamp(min_x, max_x);
+    }
+
     pub fn update(&mut self, gamearea: &GameArea, push_key: f32) {
         if gamearea.rect.left() <= self.x && gamearea.rect.right() >= self.collider().right() {
             self.x += push_key;

@@ -13,7 +13,7 @@ impl Ball {
         Self {
             pos: vec2(x, y),
             velocity: vec2(0.1, 3.0),
-            radius: 30.0,
+            radius: 10.0,
         }
     }
 
@@ -23,6 +23,27 @@ impl Ball {
 
     pub fn draw(&self) {
         draw_circle(self.pos.x, self.pos.y, self.radius, RED);
+    }
+
+    /// ボールがGameArea下端より下へ落ちたら true（1回落としたら終了）
+    pub fn is_dropped(&self, gamearea: &GameArea) -> bool {
+        self.pos.y - self.radius > gamearea.rect.y + gamearea.rect.h
+    }
+
+    pub fn pos(&self) -> Vec2 {
+        self.pos
+    }
+
+    pub fn radius(&self) -> f32 {
+        self.radius
+    }
+    
+    pub fn boost_speed(&mut self, factor: f32, max_speed: f32) {
+        self.velocity *= factor;
+        let speed = self.velocity.length();
+        if speed > max_speed {
+            self.velocity = self.velocity.normalize() * max_speed;
+        }
     }
 
     pub fn check_hit_wall(&mut self, gamearea: &GameArea) {
